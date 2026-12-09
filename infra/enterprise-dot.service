@@ -1,0 +1,14 @@
+[Unit]
+Description=Enterprise Dot Proactive Infra Assistant
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/agy-ameergpt0-home/.gemini/antigravity-cli/scratch/enterprise-dot
+ExecStart=/usr/bin/node apps/api/server.mjs
+Restart=always
+RestartSec=3
+Environment=PORT=3100
+
+[Install]
+WantedBy=default.target

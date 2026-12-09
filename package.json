@@ -1,0 +1,10 @@
+{
+  "name": "enterprise-dot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node apps/api/server.mjs",
+    "test": "node --test apps/api/server.test.mjs"
+  }
+}

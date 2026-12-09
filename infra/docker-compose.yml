@@ -1,0 +1,10 @@
+services:
+  enterprise-dot:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ..:/app
+    command: node apps/api/server.mjs
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
