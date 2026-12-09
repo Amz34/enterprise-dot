@@ -184,14 +184,24 @@
       const prompt = input.value.trim();
       if (!prompt) return;
       input.value = '';
-      await fetch('/api/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, mode: currentMode }),
-      });
+      const apiBase = localStorage.getItem('DOT_API_BASE') || '';
+      const apiToken = localStorage.getItem('DOT_API_TOKEN') || '';
+      const headers = { 'Content-Type': 'application/json' };
+      if (apiToken) headers['Authorization'] = `Bearer ${apiToken}`;
+      try {
+        const res = await fetch(`${apiBase}/api/jobs`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ prompt, mode: currentMode }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch (err) {
+        statusText.textContent = `API unreachable (${err.message}) — run backend on :3100`;
+      }
     });
 
-    const es = new EventSource('/api/stream');
+    const apiBase = localStorage.getItem('DOT_API_BASE') || '';
+    const es = new EventSource(`${apiBase}/api/stream`);
     es.addEventListener('init', (e) => {
       const data = JSON.parse(e.data);
       data.jobs.forEach((j) => jobsMap.set(j.id, j));
