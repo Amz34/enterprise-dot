@@ -14,7 +14,7 @@ export async function routeSkill(intent) {
     const { stdout } = await execFileAsync(
       '/home/ubuntu/.local/bin/agy',
       ['-p', intent],
-      { timeout: 45000 }
+      { timeout: 120000 }
     );
     if (stdout && stdout.trim()) {
       return { ok: true, routed: stdout.trim() };
