@@ -62,6 +62,14 @@ export function createServer() {
       return sendJson(res, 200, { ok: true, service: 'enterprise-dot-api', jobs: jobs.size });
     }
 
+    const apiToken = process.env.DOT_API_TOKEN;
+    if (apiToken && url.pathname.startsWith('/api/')) {
+      const auth = req.headers.authorization || '';
+      if (auth !== `Bearer ${apiToken}`) {
+        return sendJson(res, 401, { error: 'Unauthorized' });
+      }
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/stream') {
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',

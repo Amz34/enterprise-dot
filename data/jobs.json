@@ -19,6 +19,16 @@
       "category": "enhancement",
       "createdAt": "2026-12-09T02:16:43.017Z",
       "result": null
+    },
+    {
+      "id": "197039e0",
+      "prompt": "Audit infra",
+      "mode": "dot",
+      "status": "busy",
+      "triageState": "ready-for-agent",
+      "category": "enhancement",
+      "createdAt": "2026-12-09T02:25:48.810Z",
+      "result": null
     }
   ],
   "approvals": []
