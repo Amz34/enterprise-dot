@@ -3,10 +3,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { routeSkill } from '../worker/runner.mjs';
+import { loadState, saveState } from './store.mjs';
 
 const PORT = Number(process.env.PORT || 3100);
-const jobs = new Map();
-const approvals = new Map();
+const initial = loadState();
+const jobs = new Map(initial.jobs.map((j) => [j.id, j]));
+const approvals = new Map(initial.approvals.map((a) => [a.id, a]));
 const sseClients = new Set();
 
 const TRIAGE_STATES = ['needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human', 'wontfix', 'done'];
@@ -90,6 +92,7 @@ export function createServer() {
         result: null,
       };
       jobs.set(id, job);
+      saveState(jobs, approvals);
       broadcast('job:update', job);
 
       // Execute async background agy/gh-skills worker
@@ -102,6 +105,7 @@ export function createServer() {
           current.triageState = 'done';
           current.completedAt = new Date().toISOString();
           current.result = `Completed (${current.mode}): ${skillRes.routed}`;
+          saveState(jobs, approvals);
           broadcast('job:update', current);
         }, Number(body.delayMs || 800));
       }
