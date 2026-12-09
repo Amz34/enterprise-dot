@@ -4,9 +4,25 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
 /**
- * Calls Gemini API if GEMINI_API_KEY is set, otherwise routes via gh-skills.
+ * Executes an intent using:
+ * 1. Local agy CLI (/home/ubuntu/.local/bin/agy) — uses active agy Gemini instance & limits
+ * 2. Gemini API (GEMINI_API_KEY) if set
+ * 3. gh-skills (ghskill route) fallback
  */
 export async function routeSkill(intent) {
+  try {
+    const { stdout } = await execFileAsync(
+      '/home/ubuntu/.local/bin/agy',
+      ['-p', intent],
+      { timeout: 45000 }
+    );
+    if (stdout && stdout.trim()) {
+      return { ok: true, routed: stdout.trim() };
+    }
+  } catch {
+    // Fall through to GEMINI_API_KEY or ghskill
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
     try {
