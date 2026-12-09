@@ -2,6 +2,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { routeSkill } from '../worker/runner.mjs';
 
 const PORT = Number(process.env.PORT || 3100);
 const jobs = new Map();
@@ -91,17 +92,18 @@ export function createServer() {
       jobs.set(id, job);
       broadcast('job:update', job);
 
-      // Simulate async background agy worker execution
+      // Execute async background agy/gh-skills worker
       if (body.simulate !== false) {
-        setTimeout(() => {
+        setTimeout(async () => {
           const current = jobs.get(id);
           if (!current) return;
+          const skillRes = await routeSkill(current.prompt);
           current.status = 'ready';
           current.triageState = 'done';
           current.completedAt = new Date().toISOString();
-          current.result = `Completed in background (${current.mode}): ${current.prompt}`;
+          current.result = `Completed (${current.mode}): ${skillRes.routed}`;
           broadcast('job:update', current);
-        }, Number(body.delayMs || 1200));
+        }, Number(body.delayMs || 800));
       }
 
       return sendJson(res, 201, job);
