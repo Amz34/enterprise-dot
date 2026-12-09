@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { routeSkill } from '../worker/runner.mjs';
+import { notifyTelegram } from '../worker/notify.mjs';
 import { loadState, saveState } from './store.mjs';
 
 const PORT = Number(process.env.PORT || 3100);
@@ -107,6 +108,7 @@ export function createServer() {
           current.result = `Completed (${current.mode}): ${skillRes.routed}`;
           saveState(jobs, approvals);
           broadcast('job:update', current);
+          notifyTelegram(`Enterprise Dot Ready (#${current.id}): ${current.result}`);
         }, Number(body.delayMs || 800));
       }
 

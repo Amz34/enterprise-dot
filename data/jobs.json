@@ -9,6 +9,16 @@
       "category": "enhancement",
       "createdAt": "2026-12-09T02:13:34.676Z",
       "result": null
+    },
+    {
+      "id": "f553cc64",
+      "prompt": "Audit infra",
+      "mode": "dot",
+      "status": "busy",
+      "triageState": "ready-for-agent",
+      "category": "enhancement",
+      "createdAt": "2026-12-09T02:16:43.017Z",
+      "result": null
     }
   ],
   "approvals": []
